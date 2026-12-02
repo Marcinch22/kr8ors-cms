@@ -36,7 +36,24 @@ function readCmsFolder(dir) {
     schemas[file.slice(0, -5)] = JSON.parse(readFileSync(path.join(schemaDir, file), 'utf8'));
   }
   const configYml = readFileSync(path.join(dir, 'config.yml'), 'utf8');
-  return { manifest, schemas, configYml };
+  const studioFile = path.join(dir, 'studio.json');
+  const studio = existsSync(studioFile) ? JSON.parse(readFileSync(studioFile, 'utf8')) : null;
+  return { manifest, schemas, configYml, studio };
+}
+
+/**
+ * Studio's description must match the guard: every collection it shows is a guarded collection
+ * with the same folder and extension, so Studio can never name a path the guard does not know.
+ */
+function checkStudio(studio, manifest) {
+  if (studio === null) return;
+  if (studio?.version !== 1 || !Array.isArray(studio.collections)) throw new Error('studio.json: version 1 with collections expected');
+  for (const c of studio.collections) {
+    const guard = manifest.collections.find((m) => m.name === c?.name);
+    if (!guard || guard.folder !== c.folder || guard.extension !== c.extension || typeof c.identifier !== 'string') {
+      throw new Error(`studio.json: collection ${c?.name} does not match manifest.json; run astro-sync generate`);
+    }
+  }
 }
 
 // The gateway writes these keys itself; a copy in the stored config would make duplicate YAML keys.
@@ -46,11 +63,12 @@ function loadSite(dir) {
   const site = JSON.parse(readFileSync(path.join(dir, 'site.json'), 'utf8'));
   const problems = checkSiteRecord(site);
   if (problems.length) throw new Error(`Site in ${dir}: ${problems.join('; ')}`);
-  const { manifest, schemas, configYml } = readCmsFolder(dir);
+  const { manifest, schemas, configYml, studio } = readCmsFolder(dir);
   if (INJECTED_KEYS.test(configYml)) throw new Error(`Site ${site.id}: config.yml must not set backend`);
+  checkStudio(studio, manifest);
   const [owner, repo] = site.repo.split('/');
   return { ...site, hosts: site.hosts.map((h) => h.toLowerCase()), owner, repoName: repo,
-    rules: loadSiteRules({ manifest, schemas }), configYml };
+    rules: loadSiteRules({ manifest, schemas }), configYml, studio };
 }
 
 /**
@@ -84,16 +102,20 @@ export function loadRegistry(dataDir) {
   };
 }
 
-/** Copy manifest.json, schemas/*.json and config.yml from a site repo's cms/ folder. */
+/** Copy manifest.json, schemas/*.json, config.yml and studio.json (when present) from a site repo's cms/ folder. */
 export function copyRules(dataDir, id, fromDir) {
   const parsed = readCmsFolder(fromDir);
   loadSiteRules({ manifest: parsed.manifest, schemas: parsed.schemas });
   if (INJECTED_KEYS.test(parsed.configYml)) throw new Error('config.yml must not set backend; run astro-sync generate');
+  checkStudio(parsed.studio, parsed.manifest);
   const dir = path.join(sitesDir(dataDir), id);
   rmSync(path.join(dir, 'schemas'), { recursive: true, force: true });
   mkdirSync(path.join(dir, 'schemas'), { recursive: true });
   copyFileSync(path.join(fromDir, 'manifest.json'), path.join(dir, 'manifest.json'));
   copyFileSync(path.join(fromDir, 'config.yml'), path.join(dir, 'config.yml'));
+  // A site whose cms/ no longer has studio.json loses Studio; a stale copy must not linger.
+  if (parsed.studio) copyFileSync(path.join(fromDir, 'studio.json'), path.join(dir, 'studio.json'));
+  else rmSync(path.join(dir, 'studio.json'), { force: true });
   for (const name of Object.keys(parsed.schemas)) {
     copyFileSync(path.join(fromDir, 'schemas', `${name}.json`), path.join(dir, 'schemas', `${name}.json`));
   }

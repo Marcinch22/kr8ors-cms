@@ -46,7 +46,7 @@ function decodeAdditions(additions) {
  * (and immutable, so it can be cached); Sveltia may have committed an image in an earlier split
  * commit, which this tree already contains.
  */
-function repoFileChecker(ctx, site, oid) {
+export function repoFileChecker(ctx, site, oid) {
   let tree;
   const loadTree = async () => {
     const cached = ctx.treeCache.get(`${site.repo}@${oid}`);

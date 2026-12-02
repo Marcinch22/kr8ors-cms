@@ -1,4 +1,4 @@
-// Test helpers: a fake GitHub, a gateway wired to it with a temp data dir, and a raw HTTP client
+// Test helpers: a gateway wired to the fake GitHub (fake-github.mjs) with a temp data dir, and a raw HTTP client
 // (fetch would normalise `..` and drop the Host header, which the tests need to control).
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import http from 'node:http';
@@ -8,52 +8,22 @@ import { fileURLToPath } from 'node:url';
 
 import { runCli } from '../src/cli.mjs';
 import { createServer } from '../src/server.mjs';
+import { startFakeGithub } from './fake-github.mjs';
+
+export { HEAD_OID } from './fake-repo.mjs';
+export { startFakeGithub };
 
 export const PILOT_CMS = fileURLToPath(new URL('../../../examples/pilot-site/cms', import.meta.url));
-export const HEAD_OID = 'a'.repeat(40);
 export const EDITOR = 'anna@kawiarnia.test';
 export const UPSTREAM_TOKEN = 'ghp_pilot_test_token';
 
-const PILOT_TREE = [
-  'src/content/blog/otwieramy-ogrodek.md',
-  'src/content/team/anna.json',
-  'src/assets/uploads/kawiarnia.png',
-  'src/assets/uploads/anna.png',
-  'src/content.config.ts',
-];
-
-/** Fake api.github.com: records every request and answers the few routes the gateway uses. */
-export async function startFakeGithub() {
-  const requests = [];
-  const server = http.createServer((req, res) => {
-    const chunks = [];
-    req.on('data', (c) => chunks.push(c));
-    req.on('end', () => {
-      const body = Buffer.concat(chunks).toString('utf8');
-      requests.push({ method: req.method, url: req.url, headers: req.headers, body });
-      const json = (status, value) => {
-        res.writeHead(status, { 'content-type': 'application/json', 'set-cookie': 'gh=1', etag: '"e1"' });
-        res.end(JSON.stringify(value));
-      };
-      if (req.url === '/repos/kr8ors/pilot-site') return json(200, { full_name: 'kr8ors/pilot-site', private: true, permissions: { push: false } });
-      if (req.url.startsWith(`/repos/kr8ors/pilot-site/git/trees/${HEAD_OID}`)) {
-        return json(200, { truncated: false, tree: PILOT_TREE.map((p) => ({ path: p, type: 'blob' })) });
-      }
-      if (req.url.startsWith('/repos/kr8ors/pilot-site/git/trees/')) return json(200, { truncated: false, tree: [] });
-      if (req.url === '/graphql') {
-        const isMutation = /^\s*mutation/.test(JSON.parse(body).query);
-        return json(200, isMutation ? { data: { createCommitOnBranch: { commit: { oid: 'b'.repeat(40) } } } } : { data: { repository: { id: 'R1' } } });
-      }
-      return json(404, { message: 'Not Found' });
-    });
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return { url: `http://127.0.0.1:${server.address().port}`, requests, close: () => new Promise((r) => server.close(r)) };
-}
-
-/** Gateway with the pilot site registered through the CLI code path, plus one editor. */
-export async function startGateway(extra = {}) {
-  const fake = await startFakeGithub();
+/**
+ * Gateway with the pilot site registered through the CLI code path, plus one editor.
+ * @param {object} [extra] createServer overrides.
+ * @param {{ enforceHead?: boolean }} [fakeOptions] Fake GitHub options.
+ */
+export async function startGateway(extra = {}, fakeOptions = {}) {
+  const fake = await startFakeGithub(fakeOptions);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), 'k8-gw-'));
   const env = { DATA_DIR: dataDir };
   runCli(['site', 'add', 'pilot', '--name', 'Kawiarnia Pilot', '--host', 'cms.pilot.test', '--repo', 'kr8ors/pilot-site',
