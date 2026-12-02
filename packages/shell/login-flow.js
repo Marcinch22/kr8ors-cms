@@ -171,6 +171,39 @@ export async function callApi(path, { method = 'GET', body, token, fetchImpl } =
   return { ok: false, status: response.status, message };
 }
 
+// POST /auth/access_token with the refresh token. Returns {token, refreshToken} or null when
+// the session has ended (and also on a network error: the caller then keeps the old pair).
+export async function refreshTokens(refreshToken, { fetchImpl } = {}) {
+  if (!refreshToken) return { ok: false, ended: true };
+  const result = await callApi('/auth/access_token', {
+    method: 'POST',
+    body: { grant_type: 'refresh_token', refresh_token: refreshToken },
+    fetchImpl,
+  });
+  if (result.ok && result.data?.access_token) {
+    return { ok: true, token: result.data.access_token, refreshToken: result.data.refresh_token ?? refreshToken };
+  }
+  // 0 = no network, 5xx = gateway trouble: the session may still be good.
+  return { ok: false, ended: result.status !== 0 && result.status < 500 };
+}
+
+// Wraps refreshTokens so parallel callers share one request (refresh tokens rotate).
+export function createRefresher({ readRefresh, store, onEnded, fetchImpl }) {
+  let pending = null;
+  return () => {
+    pending ??= (async () => {
+      const result = await refreshTokens(readRefresh(), { fetchImpl });
+      if (result.ok) {
+        store(result.token, result.refreshToken);
+        return result.token;
+      }
+      if (result.ended) onEnded?.();
+      return null;
+    })().finally(() => { pending = null; });
+    return pending;
+  };
+}
+
 export const api = {
   site: (opts) => callApi('/api/site', opts),
   session: (token, opts) => callApi('/api/session', { ...opts, token }),

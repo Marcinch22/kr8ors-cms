@@ -1,27 +1,23 @@
-// Main page: Polish login first, then hands the session to the embedded Sveltia CMS.
+// Main page: Polish login first, then hands the session to Studio, the client editor
+// (/studio/app.js). The old Sveltia editor lives on /zaawansowane (advanced.js).
 
 import {
   NETWORK_ERROR,
   REFRESH_KEY,
-  SVELTIA_PREFS_KEY,
-  SVELTIA_USER_KEY,
   TOKEN_KEY,
   api,
-  buildSveltiaUser,
-  checkSveltiaUser,
-  mergePrefs,
+  createRefresher,
   readStore,
   removeStore,
   writeStore,
 } from './login-flow.js';
 import { mountLogin, renderBrand, renderProblem } from './login-view.js';
 
-const WATCH_INTERVAL_MS = 2000;
-// One extra tick of grace so a brief rewrite of Sveltia's user record cannot sign
-// the editor out by accident.
-const WATCH_MISSES_BEFORE_SIGN_OUT = 2;
+const STUDIO_LOAD_ERROR = 'Nie udało się wczytać edytora. Sprawdź połączenie i spróbuj ponownie.';
 
 const main = () => document.getElementById('k8-main');
+let studio = null;
+let currentSite = null;
 
 function storeTokens(token, refreshToken) {
   writeStore(TOKEN_KEY, token);
@@ -33,57 +29,55 @@ function clearTokens() {
   removeStore(REFRESH_KEY);
 }
 
-async function signOut(token) {
-  if (token) await api.logout(token);
-  clearTokens();
-  location.reload();
-}
-
-// Sveltia refreshes the access token on its own; we follow it instead of logging out.
-function startSignOutWatch(initialToken) {
-  let misses = 0;
-  const timer = setInterval(() => {
-    const own = readStore(TOKEN_KEY);
-    const check = checkSveltiaUser(readStore(SVELTIA_USER_KEY), own);
-    if (check.action === 'sync') storeTokens(check.token, check.refreshToken);
-    misses = check.action === 'signOut' ? misses + 1 : 0;
-    if (misses < WATCH_MISSES_BEFORE_SIGN_OUT) return;
-    clearInterval(timer);
-    signOut(own ?? initialToken);
-  }, WATCH_INTERVAL_MS);
-}
-
 function addStylesheet(href) {
+  if (document.querySelector(`link[href="${href}"]`)) return;
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = href;
   document.head.append(link);
 }
 
-function loadSveltia() {
-  const config = document.createElement('link');
-  config.rel = 'cms-config-url';
-  config.type = 'application/yaml';
-  config.href = '/config.yml';
-  document.head.append(config);
-  const script = document.createElement('script');
-  script.src = '/vendor/sveltia-cms/sveltia-cms.js';
-  // Overrides must come after Sveltia's own styles to win the cascade.
-  script.addEventListener('load', () => addStylesheet('/sveltia-overrides.css'));
-  script.addEventListener('error', () => {
-    document.documentElement.classList.remove('k8-cms');
-    renderProblem(main(), 'Nie udało się wczytać edytora. Sprawdź połączenie i spróbuj ponownie.');
-  });
-  document.body.append(script);
+// Leaves Studio and shows the login card again (sign-out or an ended session).
+function backToLogin() {
+  studio?.unmount?.();
+  studio = null;
+  document.documentElement.classList.remove('k8-studio');
+  showLogin(currentSite);
 }
 
-function startCms(token, refreshToken, user) {
-  const sveltiaUser = buildSveltiaUser(token, refreshToken, user);
-  writeStore(SVELTIA_USER_KEY, JSON.stringify(sveltiaUser));
-  writeStore(SVELTIA_PREFS_KEY, mergePrefs(readStore(SVELTIA_PREFS_KEY), { locale: 'pl' }));
-  document.documentElement.classList.add('k8-cms');
-  loadSveltia();
-  startSignOutWatch(token);
+async function signOut() {
+  const token = readStore(TOKEN_KEY);
+  if (token) await api.logout(token);
+  clearTokens();
+  backToLogin();
+}
+
+const refresh = createRefresher({
+  readRefresh: () => readStore(REFRESH_KEY),
+  store: storeTokens,
+  onEnded: () => {
+    clearTokens();
+    backToLogin();
+  },
+});
+
+async function startStudio(user) {
+  main().replaceChildren();
+  document.documentElement.classList.add('k8-studio');
+  addStylesheet('/studio/studio.css');
+  try {
+    const { mountStudio } = await import('/studio/app.js');
+    studio = mountStudio(document.getElementById('k8-app'), {
+      site: currentSite,
+      user,
+      getToken: () => readStore(TOKEN_KEY),
+      refresh,
+      signOut,
+    });
+  } catch {
+    document.documentElement.classList.remove('k8-studio');
+    renderProblem(main(), STUDIO_LOAD_ERROR);
+  }
 }
 
 function showLogin(site) {
@@ -91,26 +85,17 @@ function showLogin(site) {
     siteName: site?.name ?? '',
     onSignedIn: ({ token, refreshToken, user }) => {
       storeTokens(token, refreshToken);
-      startCms(token, refreshToken, user);
+      startStudio(user);
     },
   });
 }
 
-// Returns true when the stored session is still good and the editor was started.
+// Returns true when the stored session is still good (refreshing it if needed) and Studio started.
 async function resumeSession(storedToken) {
-  const check = checkSveltiaUser(readStore(SVELTIA_USER_KEY), storedToken);
-  // No Sveltia token means the editor signed out inside Sveltia (which may reload
-  // before our watch runs), so honour that sign-out.
-  if (check.action === 'signOut') {
-    await api.logout(storedToken);
-    clearTokens();
-    return false;
-  }
-  if (check.action === 'sync') storeTokens(check.token, check.refreshToken);
-  const token = readStore(TOKEN_KEY) ?? storedToken;
-  const session = await api.session(token);
+  let session = await api.session(storedToken);
+  if (session.status === 401 && (await refresh())) session = await api.session(readStore(TOKEN_KEY));
   if (session.ok) {
-    startCms(token, readStore(REFRESH_KEY), session.data?.user);
+    startStudio(session.data?.user);
     return true;
   }
   if (session.status === 0) throw new Error('offline');
@@ -124,6 +109,7 @@ async function boot() {
     renderProblem(main(), site.status === 0 ? NETWORK_ERROR : site.message);
     return;
   }
+  currentSite = site.data;
   renderBrand(site.data);
   const token = readStore(TOKEN_KEY);
   try {
