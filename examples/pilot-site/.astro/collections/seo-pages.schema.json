@@ -1,0 +1,90 @@
+{
+  "$ref": "#/definitions/seo-pages",
+  "definitions": {
+    "seo-pages": {
+      "type": "object",
+      "properties": {
+        "family": {
+          "type": "string",
+          "enum": [
+            "hub",
+            "wizytowka-temat",
+            "pozycjonowanie-lokalne-miasto",
+            "wizytowka-dla",
+            "pozycjonowanie-dla"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "review": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "approved"
+          ]
+        },
+        "row": {
+          "type": "string"
+        },
+        "keyword": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 170
+        },
+        "label": {
+          "type": "string"
+        },
+        "h1": {
+          "type": "string"
+        },
+        "lead": {
+          "type": "string"
+        },
+        "faq": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              },
+              "a": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "q",
+              "a"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "family",
+        "key",
+        "review",
+        "row",
+        "keyword",
+        "title",
+        "description",
+        "label",
+        "h1",
+        "lead",
+        "faq"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
