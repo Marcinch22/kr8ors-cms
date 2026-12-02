@@ -1,5 +1,7 @@
 # Plan: own editor "Studio" (v1.1), replaces the Sveltia screen for clients
 
+Status 2026-12-02: built and verified live (see the status table in docs/01-plan.md). Interface details: docs/03-studio-contract.md.
+
 Decided by the owner on 2026-12-02: clients see our own simple editor (the "right" screen), not Sveltia CMS. Reason: Sveltia's screen is dense and not "almost Apple-like". This was the preserved dissent of council seat 1 (docs/council.md).
 
 ## Scope change (owner, 2026-12-02): tiles the client can change

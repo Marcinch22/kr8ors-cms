@@ -15,3 +15,9 @@ One line per decision, newest last.
 - 2026-12-02 The save button stays Sveltia's "Zapisz": saving commits, and the host rebuilds the site. A label change to "Opublikuj" would need a patch of Sveltia's Polish strings.
 - 2026-12-02 Clients see our own editor ("Studio"), not the Sveltia screen (owner chose the simple right-hand screen). Backend (astro-sync, gateway, login) stays. Plan: docs/02-editor-plan.md.
 - 2026-12-02 Scope change: clients can change page tiles (add, remove, move, edit in a side panel), like the Fikołki wireframes canvas. Replaces "no page builder in v1".
+- 2026-12-02 Studio stack: Preact 11.2.0 + htm 3.1.1 copied into packages/studio/vendor/ (no CDN, no build step); the bare "preact" import in hooks is rewritten to a relative path because CSP `script-src 'self'` blocks inline import maps.
+- 2026-12-02 Studio writes go through a server-side content API: the gateway builds the file, runs validateFile and the same commit guard as the Sveltia proxy, and commits with createCommitOnBranch. The browser never sends file text or GraphQL.
+- 2026-12-02 Tiles: a page is `sections: z.array(z.discriminatedUnion('type', ...))`; astro-sync emits widget `tiles` in cms/studio.json; guard errors name the tile ("Kafelek 2 (Baner główny): ...").
+- 2026-12-02 Studio previews draw each tile type with its own small template (no preview build server in v1).
+- 2026-12-02 /zaawansowane (old Sveltia screen) is unlinked, not role-restricted: it uses the same guarded proxy, so a client who finds it cannot do more than in Studio. Role check is a later option.
+- 2026-12-02 Without a host that reports deploy status, Studio says "Zapisano. Strona zaktualizuje się w ciągu kilku minut." instead of a guessed "Na żywo".
