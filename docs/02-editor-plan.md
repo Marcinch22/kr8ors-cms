@@ -70,8 +70,54 @@ No build step, served from the gateway: ES modules + Preact and htm copied into 
 Writing to a real client repository, creating the GitHub App, sending real email, deploying the gateway.
 
 ## Environment notes
-- Project must sit in a short path (npm breaks past 260 characters on Windows).
+- Project lives in C:SERSMARCIDEVKR8ORS-CMS (SHORT PATH: NPM BREAKS PAST 260 CHARACTERS ON WINDOWS).
 - Tests: `npm test` (glob `packages/*/test/*.test.mjs`; `node --test <dir>/` does not work on Node 24).
 - Local gateway: `DATA_DIR=<project>/data-e2e PORT=8787 GITHUB_TOKEN=$(gh auth token) node packages/gateway/src/server.mjs`; site `pilot` and editor `anna@kawiarnia-pilot.example` are registered there; login codes appear in `data-e2e/outbox/`.
 - Demo without login: `node scripts/demo-server.mjs examples/pilot-site <port>`.
 - House style hook: no em dash characters in any file.
+
+## Build contract (2026-12-02, written before the build session starts)
+Goal hook from the owner: "finish this and hand me a finished cms". Build Studio v1 for real (it doubles as the clickable mockup); the owner reviews the working editor instead of a static mockup. Changed from step 0 above because the owner asked for a finished CMS without pauses.
+
+### 1. astro-sync: `cms/studio.json` (new output, next to config.yml)
+```
+{ "version": 1, "collections": [ { "name", "label", "icon", "folder", "extension", "format",
+    "identifier", "fields": [Field] } ], "media": { "folder": "src/assets/uploads" } }
+Field = { name, label, hint?, required, widget, ...limits }
+widget: string {minlength,maxlength,pattern:[re,msg]} | text | number {min,max,int} | boolean | date
+      | select {options, multiple} | image | list {field | fields, min, max} | object {fields}
+      | markdown (the body of .md files, name "body")
+      | tiles {types: [{ type, label, icon, fields }], min, max}
+```
+- `tiles` comes from `z.array(z.discriminatedUnion('type', [...]))`: JSON Schema `items.anyOf` whose members each have a `type` property with `const` or a one-value `enum`.
+- Image fields anywhere (also inside tiles and lists) are listed in manifest `imageFields` as dotted paths without indexes (`sections.image`); `validateFile` checks them.
+- `gateway site add / update-rules` also copy `studio.json` into the registry.
+
+### 2. Pilot site: a `pages` collection with tiles
+`src/content/pages/*.json`: `{ title, description, sections: [...] }`, tile types: `hero` (heading, text, image, buttonText, buttonLink), `textImage` (heading, text, image, imageSide: left|right), `cards` (heading, items: [{title, text, price?}] 1..6), `faq` (heading, items: [{q, a}] 1..10). One Astro component per tile type; `src/pages/[...slug].astro` renders pages; `home.json` renders at `/`. `astro build` must pass. Push the change to the private repo `Marcinch22/kr8ors-cms-pilot` and run `update-rules` for site `pilot` in `data-e2e/`.
+
+### 3. Gateway content API (Bearer session, JSON, Polish `message` on errors)
+| Route | Result |
+|---|---|
+| `GET /api/content` | `{site:{name,siteUrl}, collections:[{name,label,icon,count}]}` |
+| `GET /api/content/schema` | the site's `studio.json` |
+| `GET /api/content/:c` | `{entries:[{id,title,date?,image?}]}` |
+| `GET /api/content/:c/:id` | `{id,path,sha,data,body?}`; image values as repo paths (`src/assets/uploads/x.png`) |
+| `PUT /api/content/:c/:id` `{data,body?,sha}` | build file (js-yaml or JSON), image repo paths -> paths relative to the entry, `validateFile`, commit with `createCommitOnBranch`; `{sha,commit}`; 409 if the file changed since `sha`; 422 `{errors:[{field,message}]}` |
+| `POST /api/content/:c` `{data,body?}` | new entry, id = transliterated slug of the identifier; 409 if it exists |
+| `DELETE /api/content/:c/:id?sha=` | delete |
+| `POST /api/media` `{filename, contentBase64}` | commit one image into the media folder (png, jpg, webp, avif, max 10 MB); `{path}` |
+| `GET /api/media?path=` | image bytes from the repo (for previews) |
+| `GET /api/status` | `{state:'live'|'building'|'failed'|'unknown', commit, updatedAt, siteUrl}` from commit statuses, check runs and deployments of the branch head |
+| `GET /api/content/:c/:id/history` | `[{sha,date,author,message}]` |
+| `POST /api/content/:c/:id/restore` `{sha}` | new commit with that version's content, validated |
+Commit messages in Polish, for example `Zmiana: Blog „Tytuł” (Anna Kowalska)`. Static: serve `packages/studio/**` at `/studio/` (safe segments only). `/zaawansowane` serves the old Sveltia boot page for Kr8ors staff.
+
+### 4. Studio UI (`packages/studio/`) and shell
+- Preact 11.2.0 + htm 3.1.1 ESM files copied into `packages/studio/vendor/` with their licences; no CDN, no build step.
+- After login, the shell loads `/studio/app.js` instead of Sveltia; the old Sveltia boot moves to `packages/shell/advanced.html`.
+- Screens: home tiles (collections) + status line; entry list; entry form; page editor where `tiles` fields show as a column of tile previews: click a tile -> side panel with its fields, add tile (type picker), remove (with undo), move up/down (drag plus arrow buttons); publish flow "Opublikuj" -> "Zapisuję" -> "Strona się buduje" -> "Na żywo"; history + "Przywróć tę wersję". UX rules above apply.
+
+### 5. Done means (in addition to the list above)
+`npm test` passes; live run on the pilot repo through the browser pane: log in by code, edit a tile on `home`, add a tile, move one, publish, see the new content after `astro build` of the pushed commit, restore an older version; 5 forged API calls refused.
+Parallel build: three subagents with separate folders (astro-sync + pilot, gateway API, studio + shell), the contract above fixed first.
