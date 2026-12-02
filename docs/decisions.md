@@ -13,3 +13,5 @@ One line per decision, newest last.
 - 2026-12-02 Windows MAX_PATH: the session folder path is too long for npm installs; the project is mapped to K:\ with subst during this session. The durable project folder must have a short path.
 - 2026-12-02 Vendor mirror: Sveltia's runtime downloads from unpkg.com and cdn.jsdelivr.net are rewritten to /vendor/ on the gateway and cached server-side, so editors' browsers contact no third-party host (GDPR). The npm build of Sveltia was tried first and needs a bundler, so the dist build stays.
 - 2026-12-02 The save button stays Sveltia's "Zapisz": saving commits, and the host rebuilds the site. A label change to "Opublikuj" would need a patch of Sveltia's Polish strings.
+- 2026-12-02 Clients see our own editor ("Studio"), not the Sveltia screen (owner chose the simple right-hand screen). Backend (astro-sync, gateway, login) stays. Plan: docs/02-editor-plan.md.
+- 2026-12-02 Scope change: clients can change page tiles (add, remove, move, edit in a side panel), like the Fikołki wireframes canvas. Replaces "no page builder in v1".
