@@ -11,3 +11,5 @@ One line per decision, newest last.
 - 2026-12-02 MDX files are not editable in v1: MDX is code (imports, expressions).
 - 2026-12-02 Sveltia preview pane off by default; site preview comes from the host's deploy status and the live link.
 - 2026-12-02 Windows MAX_PATH: the session folder path is too long for npm installs; the project is mapped to K:\ with subst during this session. The durable project folder must have a short path.
+- 2026-12-02 Vendor mirror: Sveltia's runtime downloads from unpkg.com and cdn.jsdelivr.net are rewritten to /vendor/ on the gateway and cached server-side, so editors' browsers contact no third-party host (GDPR). The npm build of Sveltia was tried first and needs a bundler, so the dist build stays.
+- 2026-12-02 The save button stays Sveltia's "Zapisz": saving commits, and the host rebuilds the site. A label change to "Opublikuj" would need a patch of Sveltia's Polish strings.
