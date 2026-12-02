@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.astro/*
+# Collection schemas are kept so tests run without "astro sync".
+!.astro/collections/

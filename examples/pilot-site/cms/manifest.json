@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "generator": "@kr8ors/astro-sync",
+  "collections": [
+    {
+      "name": "seo-pages",
+      "label": "Strony SEO",
+      "folder": "src/content/seo-pages",
+      "extension": "md",
+      "format": "frontmatter",
+      "imageFields": [],
+      "labels": {
+        "family": "Rodzaj strony",
+        "key": "Adres strony (końcówka)",
+        "review": "Status sprawdzenia",
+        "row": "Wiersz danych",
+        "keyword": "Fraza kluczowa",
+        "title": "Tytuł",
+        "description": "Opis",
+        "label": "Nazwa w menu",
+        "h1": "Nagłówek strony",
+        "lead": "Wstęp",
+        "faq": "Pytania i odpowiedzi",
+        "faq.q": "Pytanie",
+        "faq.a": "Odpowiedź"
+      }
+    },
+    {
+      "name": "blog",
+      "label": "Blog",
+      "folder": "src/content/blog",
+      "extension": "md",
+      "format": "frontmatter",
+      "imageFields": [
+        "cover"
+      ],
+      "labels": {
+        "title": "Tytuł wpisu",
+        "description": "Opis",
+        "pubDate": "Data publikacji",
+        "cover": "Zdjęcie główne",
+        "coverAlt": "Opis zdjęcia dla osób niewidomych",
+        "tags": "Tagi",
+        "tags.item": "Item",
+        "draft": "Szkic: wpis nie pokaże się na stronie"
+      }
+    },
+    {
+      "name": "team",
+      "label": "Zespół",
+      "folder": "src/content/team",
+      "extension": "json",
+      "format": "json",
+      "imageFields": [
+        "photo"
+      ],
+      "labels": {
+        "name": "Nazwa",
+        "role": "Funkcja",
+        "photo": "Zdjęcie",
+        "order": "Kolejność"
+      }
+    }
+  ],
+  "media": {
+    "folder": "src/assets/uploads"
+  },
+  "warnings": []
+}

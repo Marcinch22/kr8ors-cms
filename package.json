@@ -1,0 +1,11 @@
+{
+  "name": "kr8ors-cms",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "test": "node --test \"packages/*/test/*.test.mjs\"",
+    "sync:pilot": "node packages/astro-sync/src/cli.mjs generate examples/pilot-site"
+  }
+}

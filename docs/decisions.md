@@ -1,0 +1,13 @@
+# Decisions
+
+One line per decision, newest last.
+
+- 2026-12-02 Base: Sveltia CMS 5.1.0 embedded and pinned, not forked; own small gateway for login (council 2 of 3 seats; Pages CMS thin fork kept as fallback, see docs/council.md).
+- 2026-12-02 Schema source: Astro's own `astro sync` output (.astro/collections/*.schema.json) plus a text scan of content.config.ts for folders and image() fields; no second hand-written schema.
+- 2026-12-02 Guard: the gateway validates every file in a commit with js-yaml (as Astro does) and JSON Schema before it reaches GitHub; rules are stored on the gateway at connect time, never read from the repo at save time (red team finding 3).
+- 2026-12-02 Login: email with a 6-digit code plus a link that needs a POST confirm from the same browser (red team finding 1: link scanners and login theft).
+- 2026-12-02 Editors never hold a GitHub token: the browser holds an opaque, revocable gateway session token with a refresh token.
+- 2026-12-02 Media: one folder, src/assets/uploads, raster images and PDF only; SVG, HTML and anything under public/ refused (stored XSS risk).
+- 2026-12-02 MDX files are not editable in v1: MDX is code (imports, expressions).
+- 2026-12-02 Sveltia preview pane off by default; site preview comes from the host's deploy status and the live link.
+- 2026-12-02 Windows MAX_PATH: the session folder path is too long for npm installs; the project is mapped to K:\ with subst during this session. The durable project folder must have a short path.

@@ -1,0 +1,70 @@
+{
+  "$ref": "#/definitions/blog",
+  "definitions": {
+    "blog": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Tytuł wpisu",
+          "markdownDescription": "Tytuł wpisu"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 170,
+          "description": "Krótki opis: widać go na liście wpisów i w Google",
+          "markdownDescription": "Krótki opis: widać go na liście wpisów i w Google"
+        },
+        "pubDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "integer",
+              "format": "unix-time"
+            }
+          ],
+          "description": "Data publikacji",
+          "markdownDescription": "Data publikacji"
+        },
+        "cover": {
+          "type": "string",
+          "description": "Zdjęcie główne",
+          "markdownDescription": "Zdjęcie główne"
+        },
+        "coverAlt": {
+          "type": "string",
+          "description": "Opis zdjęcia dla osób niewidomych",
+          "markdownDescription": "Opis zdjęcia dla osób niewidomych"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "draft": {
+          "type": "boolean",
+          "default": false,
+          "description": "Szkic: wpis nie pokaże się na stronie",
+          "markdownDescription": "Szkic: wpis nie pokaże się na stronie"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "pubDate"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

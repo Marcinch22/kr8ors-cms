@@ -1,0 +1,14 @@
+{
+  "name": "@kr8ors/astro-sync",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Turns Astro content collection schemas into Kr8ors CMS config and validates content against them.",
+  "main": "src/index.mjs",
+  "bin": { "astro-sync": "src/cli.mjs" },
+  "dependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "js-yaml": "4.1.0"
+  }
+}
