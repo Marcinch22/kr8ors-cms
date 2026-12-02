@@ -36,13 +36,12 @@
       ],
       "labels": {
         "title": "Tytuł wpisu",
-        "description": "Opis",
+        "description": "Krótki opis",
         "pubDate": "Data publikacji",
         "cover": "Zdjęcie główne",
         "coverAlt": "Opis zdjęcia dla osób niewidomych",
         "tags": "Tagi",
-        "tags.item": "Item",
-        "draft": "Szkic: wpis nie pokaże się na stronie"
+        "draft": "Szkic"
       }
     },
     {

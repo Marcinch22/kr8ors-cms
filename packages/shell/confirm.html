@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>Logowanie</title>
+  <link rel="stylesheet" href="/shell.css">
+  <script type="module" src="/confirm.js"></script>
+</head>
+<body class="k8-page">
+  <div class="k8-shell">
+    <header class="k8-brand" id="k8-brand"></header>
+    <main class="k8-main" id="k8-main">
+      <section class="k8-card" id="k8-confirm-form" aria-labelledby="k8-form-title">
+        <h1 class="k8-title" id="k8-form-title">Potwierdź logowanie</h1>
+        <p class="k8-lead">Kliknij przycisk, aby zalogować się do edycji strony.</p>
+        <form class="k8-form" id="k8-confirm-form-el" method="post" action="/auth/confirm">
+          <input type="hidden" name="l" value="">
+          <input type="hidden" name="t" value="">
+          <button class="k8-button" type="submit">Potwierdź logowanie</button>
+        </form>
+      </section>
+      <section class="k8-card" id="k8-confirm-ok" aria-labelledby="k8-ok-title" hidden>
+        <h1 class="k8-title" id="k8-ok-title">Gotowe, jesteś zalogowany.</h1>
+        <p class="k8-lead">Wróć do karty z edycją strony. To okno możesz zamknąć.</p>
+      </section>
+      <section class="k8-card" id="k8-confirm-fail" aria-labelledby="k8-fail-title" hidden>
+        <h1 class="k8-title" id="k8-fail-title">Ten link już nie działa</h1>
+        <p class="k8-lead">Link wygasł albo został już użyty. Poproś o nowy kod.</p>
+      </section>
+    </main>
+    <footer class="k8-footer">
+      <p class="k8-trust" id="k8-trust" hidden></p>
+      <p class="k8-mark">Kr8ors</p>
+    </footer>
+  </div>
+</body>
+</html>

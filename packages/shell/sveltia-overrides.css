@@ -1,0 +1,15 @@
+/* Loaded by shell.js after Sveltia's script, so these rules come last in the cascade.
+   Sveltia 5.1.0 does not publish a theming API: its internal CSS variable names can
+   change in any release. We therefore only set standard CSS properties that do not
+   depend on Sveltia's internals, so an upgrade cannot break the editor's look. */
+
+:root {
+  /* Native checkboxes, radios and range sliders pick up the Kr8ors accent. */
+  accent-color: var(--k8-accent, #0a66ff);
+}
+
+/* Non-technical editors navigate by keyboard more than expected; keep focus visible. */
+:focus-visible {
+  outline: 3px solid var(--k8-accent, #0a66ff);
+  outline-offset: 2px;
+}

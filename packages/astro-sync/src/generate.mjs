@@ -92,6 +92,8 @@ export function generate(siteDir, { write = true } = {}) {
     media_folder: mediaFolder,
     public_folder: `/${mediaFolder}`,
     slug: { encoding: 'ascii', clean_accents: true, sanitize_replacement: '-' },
+    // The unstyled preview repeats the form; editors see the real page through the live link.
+    editor: { preview: false },
     collections,
   };
   const manifest = { version: 1, generator: '@kr8ors/astro-sync', collections: manifestCollections, media: { folder: mediaFolder }, warnings };
