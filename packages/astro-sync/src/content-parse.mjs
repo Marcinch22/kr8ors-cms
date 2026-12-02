@@ -1,5 +1,7 @@
 import yaml from 'js-yaml';
 
+import { isTileUnion, pickTileMember } from './tiles-schema.mjs';
+
 // Same regexes and parser as @astrojs/markdown-remark (Astro 5): the guard must read a file exactly
 // as `astro build` will, or it would pass files that break the build (red team finding 6).
 const frontmatterRE = /(?:^﻿?|^\s*\n)(?:---|\+\+\+)([\s\S]*?\n)(?:---|\+\+\+)/;
@@ -51,9 +53,11 @@ export function prepareForSchema(value, schema) {
   }
   if (Array.isArray(value)) return value.map((item) => prepareForSchema(item, schema?.items));
   if (value && typeof value === 'object') {
+    // A tile is checked against the union member its `type` names, so use that member's fields.
+    const node = isTileUnion(schema) ? pickTileMember(schema, value) : schema;
     const out = {};
     for (const [key, item] of Object.entries(value)) {
-      out[key] = prepareForSchema(item, schema?.properties?.[key] ?? schema?.additionalProperties);
+      out[key] = prepareForSchema(item, node?.properties?.[key] ?? node?.additionalProperties);
     }
     return out;
   }

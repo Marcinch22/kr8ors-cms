@@ -1,0 +1,255 @@
+{
+  "$ref": "#/definitions/pages",
+  "definitions": {
+    "pages": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 70,
+          "description": "Tytuł strony: widać go w karcie przeglądarki i w Google",
+          "markdownDescription": "Tytuł strony: widać go w karcie przeglądarki i w Google"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 170,
+          "description": "Opis strony: widać go w Google pod tytułem",
+          "markdownDescription": "Opis strony: widać go w Google pod tytułem"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "hero"
+                  },
+                  "heading": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "description": "Nagłówek",
+                    "markdownDescription": "Nagłówek"
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "Tekst pod nagłówkiem",
+                    "markdownDescription": "Tekst pod nagłówkiem"
+                  },
+                  "image": {
+                    "type": "string",
+                    "description": "Zdjęcie w tle",
+                    "markdownDescription": "Zdjęcie w tle"
+                  },
+                  "buttonText": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "Napis na przycisku",
+                    "markdownDescription": "Napis na przycisku"
+                  },
+                  "buttonLink": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "pattern": "^(\\/[A-Za-z0-9\\-._~/#?=&%]*|https:\\/\\/\\S+)$",
+                    "description": "Link przycisku: adres strony, np. /kontakt lub https://...",
+                    "markdownDescription": "Link przycisku: adres strony, np. /kontakt lub https://..."
+                  }
+                },
+                "required": [
+                  "type",
+                  "heading",
+                  "text",
+                  "image",
+                  "buttonText",
+                  "buttonLink"
+                ],
+                "additionalProperties": false,
+                "description": "Baner główny",
+                "markdownDescription": "Baner główny"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "textImage"
+                  },
+                  "heading": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "description": "Nagłówek",
+                    "markdownDescription": "Nagłówek"
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 1200,
+                    "description": "Tekst",
+                    "markdownDescription": "Tekst"
+                  },
+                  "image": {
+                    "type": "string",
+                    "description": "Zdjęcie",
+                    "markdownDescription": "Zdjęcie"
+                  },
+                  "imageSide": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "right"
+                    ],
+                    "default": "right",
+                    "description": "Strona zdjęcia",
+                    "markdownDescription": "Strona zdjęcia"
+                  }
+                },
+                "required": [
+                  "type",
+                  "heading",
+                  "text",
+                  "image"
+                ],
+                "additionalProperties": false,
+                "description": "Tekst ze zdjęciem",
+                "markdownDescription": "Tekst ze zdjęciem"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "cards"
+                  },
+                  "heading": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "description": "Nagłówek",
+                    "markdownDescription": "Nagłówek"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60,
+                          "description": "Nazwa",
+                          "markdownDescription": "Nazwa"
+                        },
+                        "text": {
+                          "type": "string",
+                          "maxLength": 300,
+                          "description": "Opis",
+                          "markdownDescription": "Opis"
+                        },
+                        "price": {
+                          "type": "string",
+                          "maxLength": 30,
+                          "description": "Cena",
+                          "markdownDescription": "Cena"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "description": "Karty",
+                    "markdownDescription": "Karty"
+                  }
+                },
+                "required": [
+                  "type",
+                  "heading",
+                  "items"
+                ],
+                "additionalProperties": false,
+                "description": "Karty oferty",
+                "markdownDescription": "Karty oferty"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "faq"
+                  },
+                  "heading": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "description": "Nagłówek",
+                    "markdownDescription": "Nagłówek"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "q": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "Pytanie",
+                          "markdownDescription": "Pytanie"
+                        },
+                        "a": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000,
+                          "description": "Odpowiedź",
+                          "markdownDescription": "Odpowiedź"
+                        }
+                      },
+                      "required": [
+                        "q",
+                        "a"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "description": "Pytania",
+                    "markdownDescription": "Pytania"
+                  }
+                },
+                "required": [
+                  "type",
+                  "heading",
+                  "items"
+                ],
+                "additionalProperties": false,
+                "description": "Pytania i odpowiedzi",
+                "markdownDescription": "Pytania i odpowiedzi"
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "Kafelki strony",
+          "markdownDescription": "Kafelki strony"
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "sections"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

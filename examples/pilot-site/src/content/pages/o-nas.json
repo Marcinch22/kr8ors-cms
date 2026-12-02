@@ -1,0 +1,20 @@
+{
+  "title": "O nas: Kawiarnia Pilot",
+  "description": "Kim jesteśmy i skąd bierzemy kawę.",
+  "sections": [
+    {
+      "type": "textImage",
+      "heading": "Kawiarnia z historią",
+      "text": "Zaczęliśmy od jednego ekspresu i trzech stolików. Dziś mamy ogródek i własną palarnię.",
+      "image": "../../assets/uploads/kawiarnia.png",
+      "imageSide": "right"
+    },
+    {
+      "type": "faq",
+      "heading": "Często pytacie",
+      "items": [
+        { "q": "Gdzie jesteście?", "a": "Przy rynku, wejście od podwórza." }
+      ]
+    }
+  ]
+}

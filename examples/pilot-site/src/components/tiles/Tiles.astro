@@ -1,0 +1,14 @@
+---
+import Cards from './Cards.astro';
+import Faq from './Faq.astro';
+import Hero from './Hero.astro';
+import TextImage from './TextImage.astro';
+
+// One component per tile type the content schema allows (src/content.config.ts, pages.sections).
+const COMPONENTS = { hero: Hero, textImage: TextImage, cards: Cards, faq: Faq };
+const { sections } = Astro.props;
+---
+{sections.map((tile) => {
+  const Tile = COMPONENTS[tile.type];
+  return <Tile tile={tile} />;
+})}

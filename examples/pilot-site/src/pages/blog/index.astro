@@ -1,16 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
 ---
-<html lang="pl">
-  <head><meta charset="utf-8" /><title>Kawiarnia Pilot</title></head>
-  <body>
-    <h1>Kawiarnia Pilot</h1>
+<Base title="Blog: Kawiarnia Pilot">
+  <section>
+    <h1>Blog</h1>
     {posts.map((p) => (
       <article>
         <a href={`/blog/${p.id}/`}><h2>{p.data.title}</h2></a>
@@ -18,6 +18,9 @@ const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.
         <p>{p.data.description}</p>
       </article>
     ))}
+  </section>
+  <section>
+    <h2>Zespół</h2>
     {team.map((t) => (<figure><Image src={t.data.photo} alt={t.data.name} /><figcaption>{t.data.name}, {t.data.role}</figcaption></figure>))}
-  </body>
-</html>
+  </section>
+</Base>

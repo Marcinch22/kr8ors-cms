@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets';
+const { tile } = Astro.props;
+---
+<section class="hero" data-tile="hero">
+  <Image src={tile.image} alt="" />
+  <div>
+    <h1>{tile.heading}</h1>
+    <p>{tile.text}</p>
+    <a class="button" href={tile.buttonLink}>{tile.buttonText}</a>
+  </div>
+</section>
+<style>
+  .hero { display: grid; gap: 1.5rem; align-items: center; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .button { display: inline-block; padding: 0.6rem 1.2rem; background: #7a4a2a; color: #fff; border-radius: 6px; text-decoration: none; }
+</style>

@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import Tiles from '../components/tiles/Tiles.astro';
+import Base from '../layouts/Base.astro';
+
+// home.json renders at "/", every other page at "/<id>/".
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({
+    params: { slug: page.id === 'home' ? undefined : page.id },
+    props: { page },
+  }));
+}
+const { page } = Astro.props;
+---
+<Base title={page.data.title} description={page.data.description}>
+  <Tiles sections={page.data.sections} />
+</Base>

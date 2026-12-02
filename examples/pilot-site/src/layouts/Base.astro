@@ -1,0 +1,23 @@
+---
+interface Props { title: string; description?: string }
+const { title, description } = Astro.props;
+---
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <style is:global>
+      body { margin: 0; font-family: system-ui, sans-serif; color: #2b211c; background: #fffaf5; line-height: 1.5; }
+      nav { display: flex; gap: 1rem; padding: 1rem; max-width: 60rem; margin: 0 auto; }
+      nav a { color: inherit; }
+      main > section { max-width: 60rem; margin: 0 auto; padding: 2rem 1rem; }
+      img { max-width: 100%; height: auto; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <nav><a href="/">Start</a><a href="/o-nas/">O nas</a><a href="/blog/">Blog</a></nav>
+    <main><slot /></main>
+  </body>
+</html>
