@@ -64,6 +64,8 @@ export function buildSveltiaUser(token, refreshToken, user = {}) {
     backendName: 'github',
     token,
     refreshToken: refreshToken ?? '',
+    // Sveltia matches this id when another tab refreshes the token.
+    ...(user?.id !== undefined && { id: user.id }),
     name: user?.name ?? '',
     login: user?.login ?? '',
     email: user?.email ?? '',

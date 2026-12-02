@@ -1,0 +1,21 @@
+# systemd unit for the gateway. Install: copy to /etc/systemd/system/, then
+#   systemctl daemon-reload && systemctl enable --now kr8ors-cms
+[Unit]
+Description=Kr8ors CMS gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=kr8ors-cms
+WorkingDirectory=/opt/kr8ors-cms
+EnvironmentFile=/etc/kr8ors-cms/env
+ExecStart=/usr/bin/node packages/gateway/src/server.mjs
+Restart=on-failure
+# The gateway only needs its data folder; everything else is read-only.
+ProtectSystem=strict
+ReadWritePaths=/var/lib/kr8ors-cms
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

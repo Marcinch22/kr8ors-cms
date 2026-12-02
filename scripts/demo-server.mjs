@@ -4,17 +4,18 @@
 // Usage: node scripts/demo-server.mjs [siteDir] [port]
 import fs from 'node:fs';
 import http from 'node:http';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import yaml from 'js-yaml';
 
 import { generate } from '../packages/astro-sync/src/index.mjs';
+import { createStatic } from '../packages/gateway/src/static.mjs';
+import { createVendorMirror } from '../packages/gateway/src/vendor-mirror.mjs';
 
 const siteDir = path.resolve(process.argv[2] ?? 'examples/pilot-site');
 const port = Number(process.argv[3] ?? 4410);
-const require = createRequire(import.meta.url);
-// The package exports only its npm entry, so the browser bundle is found next to it.
-const sveltiaDist = path.join(path.dirname(require.resolve('@sveltia/cms')), '..', 'dist');
+const origin = `http://127.0.0.1:${port}`;
+const vendor = createStatic();
+const mirror = createVendorMirror({ cacheDir: path.resolve('data/vendor-cache') });
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.yml': 'application/yaml', '.png': 'image/png', '.md': 'text/markdown', '.html': 'text/html', '.css': 'text/css', '.map': 'application/json' };
 
 const { config, manifest } = generate(siteDir, { write: false });
@@ -36,6 +37,7 @@ const page = `<!doctype html>
 <script src="/demo-prefs.js"></script>
 <script src="/vendor/sveltia-cms/sveltia-cms.js"></script>
 </head><body></body></html>`;
+// Polish UI from the first visit; Sveltia reads this preference before rendering.
 // Polish UI from the first visit; Sveltia reads this preference before rendering.
 const prefsScript = `try { const k = 'sveltia-cms.prefs'; const p = JSON.parse(localStorage.getItem(k) || '{}'); p.locale = 'pl'; localStorage.setItem(k, JSON.stringify(p)); } catch {}`;
 
@@ -60,7 +62,8 @@ http.createServer((req, res) => {
   if (p === '/config.yml') return send(res, 200, 'application/yaml; charset=utf-8', yaml.dump(demoConfig));
   if (p === '/seed/manifest.json') return send(res, 200, 'application/json', JSON.stringify({ files: seedFiles }));
   if (p.startsWith('/seed/') && seedFiles.includes(p.slice(6))) return serveFile(res, siteDir, p.slice(6));
-  if (p.startsWith('/vendor/sveltia-cms/')) return serveFile(res, sveltiaDist, p.slice('/vendor/sveltia-cms/'.length));
+  if (p.startsWith('/vendor/sveltia-cms/') && vendor.vendor(res, p.slice('/vendor/sveltia-cms/'.length), req.method, origin)) return undefined;
+  if (p.startsWith('/vendor/')) return mirror.serve(res, req.url, origin).then((served) => served || send(res, 404, 'text/plain', 'Not found'));
   return send(res, 404, 'text/plain', 'Not found');
 }).listen(port, '127.0.0.1', () => {
   console.log(`Demo: http://127.0.0.1:${port}/ (${seedFiles.length} files from ${siteDir})`);

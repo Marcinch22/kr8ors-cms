@@ -1,0 +1,15 @@
+# Caddy terminates TLS for every client host (certificates are issued automatically on the first
+# request) and forwards to the gateway. on_demand TLS is limited to hosts the gateway knows.
+{
+	on_demand_tls {
+		ask http://127.0.0.1:8787/healthz
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	encode gzip
+	reverse_proxy 127.0.0.1:8787
+}

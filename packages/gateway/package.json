@@ -1,0 +1,16 @@
+{
+  "name": "@kr8ors/cms-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kr8ors CMS gateway: email login, sessions and a guarded GitHub proxy for Sveltia CMS.",
+  "main": "src/server.mjs",
+  "bin": { "kr8ors-cms": "src/cli.mjs" },
+  "scripts": { "start": "node src/server.mjs" },
+  "dependencies": {
+    "@kr8ors/astro-sync": "0.1.0",
+    "@sveltia/cms": "5.1.0",
+    "graphql": "16.11.0",
+    "nodemailer": "10.6.3"
+  }
+}
