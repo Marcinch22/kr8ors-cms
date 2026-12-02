@@ -27,7 +27,9 @@ Claude runs these steps for Kr8ors. The owner only does the steps marked **owner
 6. Copy the registry to the VPS (`DATA_DIR/sites/<id>/`) and restart the service.
 7. Send the editor the address `https://cms.<client-domain>/`.
 
-After a schema change in the site: run `node scripts/connect-site.mjs` again with the same arguments. It updates the rules.
+After a schema change in the site: run `node scripts/connect-site.mjs` again with the same arguments. It updates the rules, including `cms/studio.json` (the field list Studio shows).
+
+Editors open `https://cms.<client-domain>/` and get Studio after login. Pages built from tiles need a collection with `sections: z.array(z.discriminatedUnion('type', [...]))` and one Astro component per tile type; the pilot site (`examples/pilot-site`, collection `pages`) is the template.
 
 ## 3. Editors
 - Add: `node packages/gateway/src/cli.mjs editor add <siteId> <email> --name "<Full name>"`
@@ -40,9 +42,19 @@ After a schema change in the site: run `node scripts/connect-site.mjs` again wit
 3. Delete `DATA_DIR/vendor-cache/` so the mirror fetches the files the new Sveltia version needs.
 
 ## 5. Demo for a prospective client
+Studio (what clients see): `node packages/studio/dev/mock-server.mjs examples/pilot-site 8791`, open `http://127.0.0.1:8791/`, log in with any e-mail and the code `123456`. Content stays in memory; nothing goes to GitHub.
+
+Old Sveltia screen (Kr8ors staff only, also served live at `/zaawansowane`):
 `node scripts/demo-server.mjs <siteDir>` opens the editor with the site's own content in the browser, with no login and no GitHub. Nothing is saved outside the browser.
 
 ## 6. Live test repository
+Run the gateway against it locally (Claude does this; the token never leaves the server process):
+```
+DATA_DIR=data-e2e node packages/gateway/src/cli.mjs site update-rules pilot --from examples/pilot-site/cms
+DATA_DIR=data-e2e PORT=8787 GITHUB_TOKEN=$(gh auth token) node packages/gateway/src/server.mjs
+```
+Open `http://127.0.0.1:8787/`, log in as the pilot editor; the code is in `data-e2e/outbox/`.
+
 `Marcinch22/kr8ors-cms-pilot` (private) was created on 2026-12-02 for the live test. Delete it when it is no longer needed:
 ```
 gh repo delete Marcinch22/kr8ors-cms-pilot --yes

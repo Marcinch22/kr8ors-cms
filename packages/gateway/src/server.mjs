@@ -11,6 +11,7 @@ import { createStatic } from './static.mjs';
 import { createTokenProvider } from './upstream-token.mjs';
 import { createVendorMirror } from './vendor-mirror.mjs';
 import { routeAuth } from './routes-auth.mjs';
+import { routeContent } from './routes-content.mjs';
 import { routeGithub } from './routes-github.mjs';
 
 /** Which site this request is for. Production trusts only the Host header against the registry. */
@@ -46,6 +47,10 @@ async function route(ctx, req, res) {
   const env = { site, url, rawPath, origin: `${ctx.config.publicScheme}://${req.headers.host}` };
   if (rawPath.startsWith('/github/')) return routeGithub(ctx, req, res, env);
   if (await routeAuth(ctx, req, res, env)) return undefined;
+  if (await routeContent(ctx, req, res, env)) return undefined;
+  if (isRead && rawPath.startsWith('/studio/') && ctx.static.studio(res, rawPath.slice('/studio/'.length), req.method)) return undefined;
+  // The old Sveltia screen, for Kr8ors staff only; Studio does not link to it.
+  if (isRead && rawPath === '/zaawansowane' && ctx.static.shell(res, 'advanced.html', req.method)) return undefined;
   if (isRead) {
     const name = rawPath === '/' ? 'index.html' : rawPath.slice(1);
     if (ctx.static.shell(res, name, req.method)) return undefined;
@@ -57,7 +62,7 @@ async function route(ctx, req, res) {
 /**
  * Build the gateway. Every dependency can be swapped for tests: upstreamBase/fetchImpl point at a
  * fake GitHub, dataDir at a temp folder.
- * @param {object} [options] Overrides for readConfig() values plus fetchImpl, shellDir, quiet.
+ * @param {object} [options] Overrides for readConfig() values plus fetchImpl, shellDir, studioDir, statusCacheMs, quiet.
  */
 export function createServer(options = {}) {
   const config = { ...readConfig(options.env ?? process.env), ...options };
@@ -70,7 +75,7 @@ export function createServer(options = {}) {
     registry: loadRegistry(config.dataDir),
     mailer: createMailer({ smtpUrl: config.smtpUrl, mailFrom: config.mailFrom, dataDir: config.dataDir, quiet: config.quiet }),
     tokens: createTokenProvider({ ...config, fetchImpl: config.fetchImpl ?? globalThis.fetch }),
-    static: createStatic({ shellDir: config.shellDir }),
+    static: createStatic({ shellDir: config.shellDir, studioDir: config.studioDir }),
     mirror: createVendorMirror({ cacheDir: path.join(config.dataDir, 'vendor-cache'), fetchImpl: config.fetchImpl ?? globalThis.fetch }),
     upstreamBase: config.upstreamBase.replace(/\/$/, ''),
     fetchImpl: config.fetchImpl ?? globalThis.fetch,

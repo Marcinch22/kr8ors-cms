@@ -18,7 +18,7 @@ async function main() {
   if (flags.includes('--sync')) astroSync();
   if (command === 'generate') {
     const { manifest, warnings } = generate(siteDir);
-    console.log(`Wrote cms/config.yml, cms/manifest.json and ${manifest.collections.length} schema(s).`);
+    console.log(`Wrote cms/config.yml, cms/manifest.json, cms/studio.json and ${manifest.collections.length} schema(s).`);
     for (const c of manifest.collections) console.log(`  ${c.label} (${c.name}): ${c.folder}/*.${c.extension}`);
     for (const w of warnings) console.warn(`  warning: ${w}`);
     return 0;

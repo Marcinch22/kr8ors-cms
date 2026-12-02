@@ -13,6 +13,8 @@ Git-based CMS for Kr8ors client sites built with Astro. Editors are non-technica
 | Astro schema to CMS config + guard validator | `packages/astro-sync/` |
 | Login, sessions, guarded GitHub proxy, admin CLI | `packages/gateway/` |
 | Polish login screen served by the gateway | `packages/shell/` |
+| Studio, the client editor (tiles, publish, history) | `packages/studio/`, contract `docs/03-studio-contract.md` |
+| Studio demo without GitHub | `node packages/studio/dev/mock-server.mjs examples/pilot-site 8791` |
 | Test site used by tests and the demo | `examples/pilot-site/` |
 | Editor demo without login (seeded, in-browser) | `node scripts/demo-server.mjs examples/pilot-site` |
 

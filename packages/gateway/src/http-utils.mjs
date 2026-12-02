@@ -69,6 +69,27 @@ export async function readFields(req, limit) {
 }
 
 /**
+ * Read a JSON object body for the Studio API. Only application/json is accepted, so a cross-site
+ * form cannot post here without a CORS preflight.
+ * @throws {HttpError} 415 for other types, 400 for anything that is not a JSON object.
+ */
+export async function readJsonObject(req, limit) {
+  if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) {
+    await drain(req);
+    throw new HttpError(415, 'Nieprawidłowe zapytanie.');
+  }
+  let value;
+  try {
+    value = JSON.parse((await readBody(req, limit)).toString('utf8'));
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw new HttpError(400, 'Nieprawidłowe zapytanie.');
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HttpError(400, 'Nieprawidłowe zapytanie.');
+  return value;
+}
+
+/**
  * Reject request targets that could be read two ways: dot segments, encoded slashes or dots,
  * backslashes, empty segments and absolute-form URLs. Checked on the raw string, before any URL
  * parser normalises it away.

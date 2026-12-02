@@ -161,3 +161,138 @@ collections:
         value_type: int
         min: 1
         max: 99
+  - name: pages
+    label: Strony
+    folder: src/content/pages
+    extension: json
+    format: json
+    create: true
+    delete: true
+    identifier_field: title
+    slug: '{{slug}}'
+    media_folder: /src/assets/uploads
+    public_folder: ../../assets/uploads
+    fields:
+      - name: title
+        label: Tytuł strony
+        hint: Widać go w karcie przeglądarki i w Google
+        widget: string
+        maxlength: 70
+      - name: description
+        label: Opis strony
+        hint: Widać go w Google pod tytułem
+        widget: text
+        maxlength: 170
+      - name: sections
+        label: Kafelki strony
+        widget: list
+        typeKey: type
+        types:
+          - name: hero
+            label: Baner główny
+            widget: object
+            fields:
+              - name: heading
+                label: Nagłówek
+                widget: string
+                minlength: 1
+                maxlength: 80
+              - name: text
+                label: Tekst pod nagłówkiem
+                widget: text
+                maxlength: 300
+              - name: image
+                label: Zdjęcie w tle
+                widget: image
+              - name: buttonText
+                label: Napis na przycisku
+                widget: string
+                maxlength: 30
+              - name: buttonLink
+                label: Link przycisku
+                hint: Adres strony, np. /kontakt lub https://...
+                widget: string
+                maxlength: 200
+                pattern:
+                  - ^(\/[A-Za-z0-9\-._~/#?=&%]*|https:\/\/\S+)$
+                  - Wpisz adres strony zaczynający się od / albo https://
+          - name: textImage
+            label: Tekst ze zdjęciem
+            widget: object
+            fields:
+              - name: heading
+                label: Nagłówek
+                widget: string
+                minlength: 1
+                maxlength: 80
+              - name: text
+                label: Tekst
+                widget: text
+                maxlength: 1200
+              - name: image
+                label: Zdjęcie
+                widget: image
+              - name: imageSide
+                label: Strona zdjęcia
+                widget: select
+                options:
+                  - left
+                  - right
+                required: false
+                default: right
+          - name: cards
+            label: Karty oferty
+            widget: object
+            fields:
+              - name: heading
+                label: Nagłówek
+                widget: string
+                minlength: 1
+                maxlength: 80
+              - name: items
+                label: Karty
+                widget: list
+                fields:
+                  - name: title
+                    label: Nazwa
+                    widget: string
+                    minlength: 1
+                    maxlength: 60
+                  - name: text
+                    label: Opis
+                    widget: text
+                    maxlength: 300
+                  - name: price
+                    label: Cena
+                    widget: string
+                    maxlength: 30
+                    required: false
+                min: 1
+                max: 6
+          - name: faq
+            label: Pytania i odpowiedzi
+            widget: object
+            fields:
+              - name: heading
+                label: Nagłówek
+                widget: string
+                minlength: 1
+                maxlength: 80
+              - name: items
+                label: Pytania
+                widget: list
+                fields:
+                  - name: q
+                    label: Pytanie
+                    widget: text
+                    minlength: 1
+                    maxlength: 200
+                  - name: a
+                    label: Odpowiedź
+                    widget: text
+                    minlength: 1
+                    maxlength: 1000
+                min: 1
+                max: 10
+        min: 1
+        max: 20

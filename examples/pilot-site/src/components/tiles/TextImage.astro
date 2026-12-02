@@ -1,0 +1,14 @@
+---
+import { Image } from 'astro:assets';
+const { tile } = Astro.props;
+const side = tile.imageSide ?? 'right';
+---
+<section class:list={['text-image', side]} data-tile="textImage">
+  <div><h2>{tile.heading}</h2><p>{tile.text}</p></div>
+  <Image src={tile.image} alt="" />
+</section>
+<style>
+  .text-image { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+  .text-image > * { flex: 1 1 16rem; }
+  .text-image.left { flex-direction: row-reverse; }
+</style>

@@ -1,0 +1,448 @@
+{
+  "version": 1,
+  "collections": [
+    {
+      "name": "seo-pages",
+      "label": "Strony SEO",
+      "icon": "search",
+      "folder": "src/content/seo-pages",
+      "extension": "md",
+      "format": "frontmatter",
+      "identifier": "title",
+      "fields": [
+        {
+          "name": "family",
+          "label": "Rodzaj strony",
+          "required": true,
+          "widget": "select",
+          "options": [
+            "hub",
+            "wizytowka-temat",
+            "pozycjonowanie-lokalne-miasto",
+            "wizytowka-dla",
+            "pozycjonowanie-dla"
+          ]
+        },
+        {
+          "name": "key",
+          "label": "Adres strony (końcówka)",
+          "required": true,
+          "widget": "string",
+          "pattern": [
+            "^[a-z0-9-]+$",
+            "Tylko małe litery bez polskich znaków, cyfry i myślniki."
+          ]
+        },
+        {
+          "name": "review",
+          "label": "Status sprawdzenia",
+          "required": true,
+          "widget": "select",
+          "options": [
+            "draft",
+            "approved"
+          ]
+        },
+        {
+          "name": "row",
+          "label": "Wiersz danych",
+          "required": true,
+          "widget": "string"
+        },
+        {
+          "name": "keyword",
+          "label": "Fraza kluczowa",
+          "required": true,
+          "widget": "string"
+        },
+        {
+          "name": "title",
+          "label": "Tytuł",
+          "required": true,
+          "widget": "string",
+          "maxlength": 70
+        },
+        {
+          "name": "description",
+          "label": "Opis",
+          "required": true,
+          "widget": "text",
+          "maxlength": 170
+        },
+        {
+          "name": "label",
+          "label": "Nazwa w menu",
+          "required": true,
+          "widget": "string"
+        },
+        {
+          "name": "h1",
+          "label": "Nagłówek strony",
+          "required": true,
+          "widget": "string"
+        },
+        {
+          "name": "lead",
+          "label": "Wstęp",
+          "required": true,
+          "widget": "text"
+        },
+        {
+          "name": "faq",
+          "label": "Pytania i odpowiedzi",
+          "required": true,
+          "widget": "list",
+          "fields": [
+            {
+              "name": "q",
+              "label": "Pytanie",
+              "required": true,
+              "widget": "string"
+            },
+            {
+              "name": "a",
+              "label": "Odpowiedź",
+              "required": true,
+              "widget": "text"
+            }
+          ],
+          "min": 2,
+          "max": 8
+        },
+        {
+          "name": "body",
+          "label": "Treść",
+          "required": false,
+          "widget": "markdown"
+        }
+      ]
+    },
+    {
+      "name": "blog",
+      "label": "Blog",
+      "icon": "post",
+      "folder": "src/content/blog",
+      "extension": "md",
+      "format": "frontmatter",
+      "identifier": "title",
+      "fields": [
+        {
+          "name": "title",
+          "label": "Tytuł wpisu",
+          "required": true,
+          "widget": "string",
+          "maxlength": 80
+        },
+        {
+          "name": "description",
+          "label": "Krótki opis",
+          "hint": "Widać go na liście wpisów i w Google",
+          "required": true,
+          "widget": "text",
+          "maxlength": 170
+        },
+        {
+          "name": "pubDate",
+          "label": "Data publikacji",
+          "required": true,
+          "widget": "date"
+        },
+        {
+          "name": "cover",
+          "label": "Zdjęcie główne",
+          "required": false,
+          "widget": "image"
+        },
+        {
+          "name": "coverAlt",
+          "label": "Opis zdjęcia dla osób niewidomych",
+          "required": false,
+          "widget": "string"
+        },
+        {
+          "name": "tags",
+          "label": "Tagi",
+          "required": false,
+          "widget": "list",
+          "field": {
+            "name": "tags",
+            "label": "Tagi",
+            "required": true,
+            "widget": "string"
+          }
+        },
+        {
+          "name": "draft",
+          "label": "Szkic",
+          "hint": "Wpis nie pokaże się na stronie",
+          "required": false,
+          "widget": "boolean",
+          "default": false
+        },
+        {
+          "name": "body",
+          "label": "Treść",
+          "required": false,
+          "widget": "markdown"
+        }
+      ]
+    },
+    {
+      "name": "team",
+      "label": "Zespół",
+      "icon": "people",
+      "folder": "src/content/team",
+      "extension": "json",
+      "format": "json",
+      "identifier": "name",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Nazwa",
+          "required": true,
+          "widget": "string",
+          "minlength": 2
+        },
+        {
+          "name": "role",
+          "label": "Funkcja",
+          "required": true,
+          "widget": "string"
+        },
+        {
+          "name": "photo",
+          "label": "Zdjęcie",
+          "required": true,
+          "widget": "image"
+        },
+        {
+          "name": "order",
+          "label": "Kolejność",
+          "required": true,
+          "widget": "number",
+          "int": true,
+          "min": 1,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "name": "pages",
+      "label": "Strony",
+      "icon": "page",
+      "folder": "src/content/pages",
+      "extension": "json",
+      "format": "json",
+      "identifier": "title",
+      "fields": [
+        {
+          "name": "title",
+          "label": "Tytuł strony",
+          "hint": "Widać go w karcie przeglądarki i w Google",
+          "required": true,
+          "widget": "string",
+          "maxlength": 70
+        },
+        {
+          "name": "description",
+          "label": "Opis strony",
+          "hint": "Widać go w Google pod tytułem",
+          "required": true,
+          "widget": "text",
+          "maxlength": 170
+        },
+        {
+          "name": "sections",
+          "label": "Kafelki strony",
+          "required": true,
+          "widget": "tiles",
+          "types": [
+            {
+              "type": "hero",
+              "label": "Baner główny",
+              "icon": "hero",
+              "fields": [
+                {
+                  "name": "heading",
+                  "label": "Nagłówek",
+                  "required": true,
+                  "widget": "string",
+                  "minlength": 1,
+                  "maxlength": 80
+                },
+                {
+                  "name": "text",
+                  "label": "Tekst pod nagłówkiem",
+                  "required": true,
+                  "widget": "text",
+                  "maxlength": 300
+                },
+                {
+                  "name": "image",
+                  "label": "Zdjęcie w tle",
+                  "required": true,
+                  "widget": "image"
+                },
+                {
+                  "name": "buttonText",
+                  "label": "Napis na przycisku",
+                  "required": true,
+                  "widget": "string",
+                  "maxlength": 30
+                },
+                {
+                  "name": "buttonLink",
+                  "label": "Link przycisku",
+                  "hint": "Adres strony, np. /kontakt lub https://...",
+                  "required": true,
+                  "widget": "string",
+                  "maxlength": 200,
+                  "pattern": [
+                    "^(\\/[A-Za-z0-9\\-._~/#?=&%]*|https:\\/\\/\\S+)$",
+                    "Wpisz adres strony zaczynający się od / albo https://"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "textImage",
+              "label": "Tekst ze zdjęciem",
+              "icon": "textImage",
+              "fields": [
+                {
+                  "name": "heading",
+                  "label": "Nagłówek",
+                  "required": true,
+                  "widget": "string",
+                  "minlength": 1,
+                  "maxlength": 80
+                },
+                {
+                  "name": "text",
+                  "label": "Tekst",
+                  "required": true,
+                  "widget": "text",
+                  "maxlength": 1200
+                },
+                {
+                  "name": "image",
+                  "label": "Zdjęcie",
+                  "required": true,
+                  "widget": "image"
+                },
+                {
+                  "name": "imageSide",
+                  "label": "Strona zdjęcia",
+                  "required": false,
+                  "widget": "select",
+                  "options": [
+                    "left",
+                    "right"
+                  ],
+                  "optionLabels": {
+                    "left": "Z lewej",
+                    "right": "Z prawej"
+                  },
+                  "default": "right"
+                }
+              ]
+            },
+            {
+              "type": "cards",
+              "label": "Karty oferty",
+              "icon": "cards",
+              "fields": [
+                {
+                  "name": "heading",
+                  "label": "Nagłówek",
+                  "required": true,
+                  "widget": "string",
+                  "minlength": 1,
+                  "maxlength": 80
+                },
+                {
+                  "name": "items",
+                  "label": "Karty",
+                  "required": true,
+                  "widget": "list",
+                  "fields": [
+                    {
+                      "name": "title",
+                      "label": "Nazwa",
+                      "required": true,
+                      "widget": "string",
+                      "minlength": 1,
+                      "maxlength": 60
+                    },
+                    {
+                      "name": "text",
+                      "label": "Opis",
+                      "required": true,
+                      "widget": "text",
+                      "maxlength": 300
+                    },
+                    {
+                      "name": "price",
+                      "label": "Cena",
+                      "required": false,
+                      "widget": "string",
+                      "maxlength": 30
+                    }
+                  ],
+                  "min": 1,
+                  "max": 6
+                }
+              ]
+            },
+            {
+              "type": "faq",
+              "label": "Pytania i odpowiedzi",
+              "icon": "faq",
+              "fields": [
+                {
+                  "name": "heading",
+                  "label": "Nagłówek",
+                  "required": true,
+                  "widget": "string",
+                  "minlength": 1,
+                  "maxlength": 80
+                },
+                {
+                  "name": "items",
+                  "label": "Pytania",
+                  "required": true,
+                  "widget": "list",
+                  "fields": [
+                    {
+                      "name": "q",
+                      "label": "Pytanie",
+                      "required": true,
+                      "widget": "text",
+                      "minlength": 1,
+                      "maxlength": 200
+                    },
+                    {
+                      "name": "a",
+                      "label": "Odpowiedź",
+                      "required": true,
+                      "widget": "text",
+                      "minlength": 1,
+                      "maxlength": 1000
+                    }
+                  ],
+                  "min": 1,
+                  "max": 10
+                }
+              ]
+            }
+          ],
+          "min": 1,
+          "max": 20
+        }
+      ]
+    }
+  ],
+  "media": {
+    "folder": "src/assets/uploads"
+  }
+}

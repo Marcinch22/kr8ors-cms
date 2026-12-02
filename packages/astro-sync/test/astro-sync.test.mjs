@@ -14,7 +14,7 @@ const blogPost = (front) => `---\n${front}\n---\n\nTreść wpisu.\n`;
 const validFront = 'title: Nowe menu\ndescription: Krótko o nowym menu.\npubDate: 2026-06-01\ncover: ../../assets/uploads/kawiarnia.png';
 
 test('generates one CMS collection per editable Astro collection', () => {
-  assert.deepEqual(config.collections.map((c) => c.name), ['seo-pages', 'blog', 'team']);
+  assert.deepEqual(config.collections.map((c) => c.name), ['seo-pages', 'blog', 'team', 'pages']);
   const blog = config.collections.find((c) => c.name === 'blog');
   assert.equal(blog.public_folder, '../../assets/uploads');
   const fields = Object.fromEntries(blog.fields.map((f) => [f.name, f]));

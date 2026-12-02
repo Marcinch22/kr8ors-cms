@@ -3,7 +3,8 @@ import addFormats from 'ajv-formats';
 import path from 'node:path';
 
 import { parseContentFile, prepareForSchema } from './content-parse.mjs';
-import { polishErrors } from './errors-pl.mjs';
+import { inTile, polishErrors } from './errors-pl.mjs';
+import { tileFieldPaths, withDiscriminators } from './tiles-schema.mjs';
 
 export const MEDIA_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'pdf'];
 // Files that run during the build or steer the CMS; never writable from the CMS (red team finding 3).
@@ -32,7 +33,7 @@ const isInside = (p, folder) => p.startsWith(`${folder.replace(/\/$/, '')}/`);
  * @param {{ manifest: object, schemas: Record<string, object> }} input
  */
 export function loadSiteRules({ manifest, schemas }) {
-  const ajv = new Ajv({ allErrors: true, strict: false });
+  const ajv = new Ajv({ allErrors: true, strict: false, discriminator: true });
   addFormats(ajv);
   ajv.addFormat('unix-time', { type: 'number', validate: Number.isInteger });
   const collections = manifest.collections
@@ -41,7 +42,7 @@ export function loadSiteRules({ manifest, schemas }) {
       const schema = schemas[c.name];
       if (!schema) throw new Error(`Missing schema for collection ${c.name}`);
       const root = schema.$ref ? schema.definitions?.[schema.$ref.split('/').pop()] : schema;
-      return { ...c, root, check: ajv.compile(schema) };
+      return { ...c, root, tileFields: tileFieldPaths(root), check: ajv.compile(withDiscriminators(schema)) };
     });
   return { collections, media: manifest.media };
 }
@@ -65,13 +66,15 @@ export function isPathAllowed(rules, p) {
   return { allowed: false };
 }
 
-/** Collect image paths stored in the entry, following dotted field paths through arrays. */
-function imageValues(data, fieldPath) {
+/** Collect image references stored in the entry, following dotted field paths through arrays. */
+function imageValues(data, fieldPath, at = []) {
   const [head, ...rest] = fieldPath.split('.');
   const value = data?.[head];
   if (value == null) return [];
-  if (Array.isArray(value)) return value.flatMap((item) => (rest.length ? imageValues(item, rest.join('.')) : [item]));
-  return rest.length ? imageValues(value, rest.join('.')) : [value];
+  const here = [...at, head];
+  const follow = (item, parts) => (rest.length ? imageValues(item, rest.join('.'), parts) : [{ ref: item, parts }]);
+  if (Array.isArray(value)) return value.flatMap((item, i) => (item == null ? [] : follow(item, [...here, String(i)])));
+  return follow(value, here);
 }
 
 /** Resolve an image reference the way Astro's image() does: relative to the entry file. */
@@ -83,11 +86,13 @@ export function resolveImagePath(entryPath, ref) {
 
 async function checkImages(collection, entryPath, data, fileExists) {
   const errors = [];
+  const context = { tileFields: collection.tileFields, data, labels: collection.labels };
   for (const field of collection.imageFields ?? []) {
-    for (const ref of imageValues(data, field)) {
+    for (const { ref, parts } of imageValues(data, field)) {
       const resolved = resolveImagePath(entryPath, ref);
       if (!resolved || !resolved.startsWith('src/') || !(await fileExists(resolved))) {
-        errors.push({ field, message: `Nie znaleziono zdjęcia „${ref}”. Wybierz je ponownie z biblioteki.` });
+        const message = `Nie znaleziono zdjęcia „${ref}”. Wybierz je ponownie z biblioteki.`;
+        errors.push({ field, ...inTile(message, parts, context) });
       }
     }
   }
@@ -116,7 +121,9 @@ export async function validateFile(rules, p, content, { fileExists = () => true 
     return { ok: false, errors: [{ field: '', message: error.message }] };
   }
   const prepared = prepareForSchema(data, collection.root);
-  const errors = collection.check(prepared) ? [] : polishErrors(collection.check.errors, collection.labels);
+  const errors = collection.check(prepared)
+    ? []
+    : polishErrors(collection.check.errors, collection.labels, { tileFields: collection.tileFields, data });
   errors.push(...(await checkImages(collection, p, data, fileExists)));
   return errors.length ? { ok: false, errors } : { ok: true };
 }

@@ -39,4 +39,7 @@ export const LIMITS = {
   maxFileBytes: 10 * 1024 * 1024,
   maxGraphqlBodyBytes: 20 * 1024 * 1024,
   maxJsonBodyBytes: 16 * 1024,
+  // Studio content saves (pages with many tiles) and image uploads (10 MB as base64 plus JSON).
+  maxContentBodyBytes: 512 * 1024,
+  maxMediaBodyBytes: 14 * 1024 * 1024,
 };

@@ -1,0 +1,12 @@
+---
+const { tile } = Astro.props;
+---
+<section data-tile="faq">
+  <h2>{tile.heading}</h2>
+  {tile.items.map((item) => (
+    <details>
+      <summary>{item.q}</summary>
+      <p>{item.a}</p>
+    </details>
+  ))}
+</section>

@@ -1,20 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const EXTENSIONS = ['md', 'json', 'yaml', 'yml', 'mdx'];
+import { arrowResult, imagePaths, matchClose, objectProps } from './schema-scan.mjs';
 
-/** Return the text of a call's argument list, from the `(` at `start` to its matching `)`. */
-function callBody(text, start) {
-  let depth = 0;
-  for (let i = start; i < text.length; i += 1) {
-    if (text[i] === '(') depth += 1;
-    if (text[i] === ')') {
-      depth -= 1;
-      if (depth === 0) return text.slice(start + 1, i);
-    }
-  }
-  return '';
-}
+const EXTENSIONS = ['md', 'json', 'yaml', 'yml', 'mdx'];
 
 const stringArg = (block, key) => block.match(new RegExp(`${key}\\s*:\\s*['"\`]([^'"\`]+)['"\`]`))?.[1];
 
@@ -24,11 +13,12 @@ function extensionOf(pattern = '') {
   return found[0] ?? 'md';
 }
 
-/** Field names declared with image(), as dotted paths (arrays of images keep the plain name). */
-function imageFieldsOf(block) {
-  const names = new Set();
-  for (const m of block.matchAll(/(\w+)\s*:\s*(?:z\.array\(\s*)?image\(\)/g)) names.add(m[1]);
-  return [...names];
+/** Image fields of one defineCollection({...}) block, as dotted paths without indexes. */
+function imageFieldsOf(block, fileText) {
+  const schemaExpr = objectProps(block.replace(/^\s*\{|\}\s*$/g, '')).find(([name]) => name === 'schema')?.[1];
+  if (!schemaExpr) return [];
+  const { expr, body } = arrowResult(schemaExpr);
+  return [...new Set(imagePaths(expr, [body, fileText].filter(Boolean)))];
 }
 
 /** Parse `export const collections = { 'seo-pages': seoPages, blog }` into name -> variable. */
@@ -59,7 +49,8 @@ export function readContentConfig(siteDir) {
   const text = fs.readFileSync(file, 'utf8');
   const blocks = new Map();
   for (const m of text.matchAll(/(?:const|let)\s+(\w+)\s*=\s*defineCollection\s*\(/g)) {
-    blocks.set(m[1], callBody(text, m.index + m[0].length - 1));
+    const open = m.index + m[0].length - 1;
+    blocks.set(m[1], text.slice(open + 1, Math.max(open + 1, matchClose(text, open))));
   }
   return exportedCollections(text).map(({ name, variable }) => {
     const block = blocks.get(variable) ?? '';
@@ -71,7 +62,7 @@ export function readContentConfig(siteDir) {
       folder: (base ?? `src/content/${name}`).replace(/^\.\//, '').replace(/\/$/, ''),
       extension: extensionOf(globArgs ? stringArg(globArgs, 'pattern') : '*.md'),
       supported: !usesFileLoader,
-      imageFields: imageFieldsOf(block),
+      imageFields: imageFieldsOf(block, text),
     };
   });
 }

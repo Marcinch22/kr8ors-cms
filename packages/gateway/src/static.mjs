@@ -62,12 +62,29 @@ export function sveltiaDistDir() {
 }
 
 export const defaultShellDir = () => fileURLToPath(new URL('../../shell/', import.meta.url));
+export const defaultStudioDir = () => fileURLToPath(new URL('../../studio/', import.meta.url));
+
+const STUDIO_TYPES = new Set(['.js', '.css', '.svg', '.json', '.txt']);
+// Folders in packages/studio that are for development only and never served.
+const STUDIO_PRIVATE = new Set(['test', 'dev', 'mockup', 'node_modules']);
+
+/** Absolute file for /studio/<rel>, or null when the path is unsafe, private or missing. */
+export function studioFile(studioDir, rel) {
+  const segments = rel.split('/');
+  if (segments.some((s) => !/^[A-Za-z0-9_.-]+$/.test(s) || s.startsWith('.') || STUDIO_PRIVATE.has(s))) return null;
+  if (!STUDIO_TYPES.has(path.extname(rel).toLowerCase())) return null;
+  const root = path.resolve(studioDir);
+  const file = path.join(root, ...segments);
+  if (!file.startsWith(root + path.sep) || !existsSync(file) || !statSync(file).isFile()) return null;
+  return file;
+}
 
 /**
- * Static file server for the shell (top-level files only, listed once at start) and the Sveltia
+ * Static file server for the shell (top-level files only, listed once at start), Studio under
+ * /studio/ (looked up per request, so a missing folder never stops the gateway) and the Sveltia
  * bundle under /vendor/sveltia-cms/.
  */
-export function createStatic({ shellDir = defaultShellDir(), vendorDir = sveltiaDistDir() } = {}) {
+export function createStatic({ shellDir = defaultShellDir(), studioDir = defaultStudioDir(), vendorDir = sveltiaDistDir() } = {}) {
   const shellFiles = new Set(readdirSync(shellDir).filter((f) => statSync(path.join(shellDir, f)).isFile()));
   const rewritten = new Map();
   const send = (res, file, cacheControl, method, origin) => {
@@ -80,6 +97,8 @@ export function createStatic({ shellDir = defaultShellDir(), vendorDir = sveltia
       body = rewritten.get(key);
     }
     const headers = ext === '.html' ? htmlHeaders() : { ...COMMON, 'cache-control': cacheControl };
+    // An SVG opened on its own is a document that could run script; keep it inert.
+    if (ext === '.svg') headers['content-security-policy'] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
     res.writeHead(200, { ...headers, 'content-type': type, 'content-length': body.length });
     res.end(method === 'HEAD' ? undefined : body);
     return true;
@@ -90,6 +109,11 @@ export function createStatic({ shellDir = defaultShellDir(), vendorDir = sveltia
     shell(res, name, method = 'GET') {
       if (!shellFiles.has(name)) return false;
       return send(res, path.join(shellDir, name), 'no-cache', method);
+    },
+    /** Serve /studio/<rel>; false when the path is refused or the file is missing. */
+    studio(res, rel, method = 'GET') {
+      const file = studioFile(studioDir, rel);
+      return file ? send(res, file, 'no-cache', method) : false;
     },
     /** Serve /vendor/sveltia-cms/<rel>; false when the file is missing or outside the bundle. */
     vendor(res, rel, method = 'GET', origin = null) {

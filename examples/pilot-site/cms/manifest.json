@@ -59,6 +59,43 @@
         "photo": "Zdjęcie",
         "order": "Kolejność"
       }
+    },
+    {
+      "name": "pages",
+      "label": "Strony",
+      "folder": "src/content/pages",
+      "extension": "json",
+      "format": "json",
+      "imageFields": [
+        "sections.image"
+      ],
+      "labels": {
+        "title": "Tytuł strony",
+        "description": "Opis strony",
+        "sections": "Kafelki strony",
+        "sections[hero]": "Baner główny",
+        "sections[hero].heading": "Nagłówek",
+        "sections[hero].text": "Tekst pod nagłówkiem",
+        "sections[hero].image": "Zdjęcie w tle",
+        "sections[hero].buttonText": "Napis na przycisku",
+        "sections[hero].buttonLink": "Link przycisku",
+        "sections[textImage]": "Tekst ze zdjęciem",
+        "sections[textImage].heading": "Nagłówek",
+        "sections[textImage].text": "Tekst",
+        "sections[textImage].image": "Zdjęcie",
+        "sections[textImage].imageSide": "Strona zdjęcia",
+        "sections[cards]": "Karty oferty",
+        "sections[cards].heading": "Nagłówek",
+        "sections[cards].items": "Karty",
+        "sections[cards].items.title": "Nazwa",
+        "sections[cards].items.text": "Opis",
+        "sections[cards].items.price": "Cena",
+        "sections[faq]": "Pytania i odpowiedzi",
+        "sections[faq].heading": "Nagłówek",
+        "sections[faq].items": "Pytania",
+        "sections[faq].items.q": "Pytanie",
+        "sections[faq].items.a": "Odpowiedź"
+      }
     }
   ],
   "media": {

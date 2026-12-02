@@ -1,0 +1,38 @@
+{
+  "title": "Kawiarnia Pilot: kawa i ciasta w sercu miasta",
+  "description": "Kawa z własnej palarni, domowe ciasta i ogródek. Zapraszamy codziennie od 8 do 20.",
+  "sections": [
+    {
+      "type": "hero",
+      "heading": "Dobra kawa, domowe ciasta",
+      "text": "Palimy kawę na miejscu i pieczemy ciasta każdego ranka.",
+      "image": "../../assets/uploads/kawiarnia.png",
+      "buttonText": "Zobacz ofertę",
+      "buttonLink": "/o-nas/"
+    },
+    {
+      "type": "textImage",
+      "heading": "Poznaj Annę",
+      "text": "Anna prowadzi kawiarnię od 2015 roku. Sama wybiera ziarno i uczy baristów.",
+      "image": "../../assets/uploads/anna.png",
+      "imageSide": "left"
+    },
+    {
+      "type": "cards",
+      "heading": "Nasza oferta",
+      "items": [
+        { "title": "Espresso", "text": "Mocne, z naszej palarni.", "price": "9 zł" },
+        { "title": "Cappuccino", "text": "Espresso z mlekiem i pianką.", "price": "14 zł" },
+        { "title": "Sernik", "text": "Pieczony codziennie rano." }
+      ]
+    },
+    {
+      "type": "faq",
+      "heading": "Pytania i odpowiedzi",
+      "items": [
+        { "q": "Czy macie mleko roślinne?", "a": "Tak, owsiane i sojowe bez dopłaty." },
+        { "q": "Czy można przyjść z psem?", "a": "Tak, psy są mile widziane w ogródku." }
+      ]
+    }
+  ]
+}

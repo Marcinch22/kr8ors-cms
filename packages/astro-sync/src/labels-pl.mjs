@@ -23,3 +23,16 @@ export function humanize(name) {
   const words = name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]+/g, ' ').toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+// Default Polish names for tile types; a `.describe()` on the union member wins over these.
+export const TILE_LABELS = {
+  hero: 'Baner główny', textImage: 'Tekst ze zdjęciem', cards: 'Karty oferty', faq: 'Pytania i odpowiedzi',
+  gallery: 'Galeria', contact: 'Kontakt', hours: 'Godziny otwarcia',
+};
+
+// Icon keys Studio maps to its own inline SVGs.
+export const TILE_ICONS = new Set(['hero', 'textImage', 'cards', 'faq']);
+export const COLLECTION_ICONS = { pages: 'page', blog: 'post', team: 'people', 'seo-pages': 'search' };
+
+// Polish labels for select values that read as code to an editor.
+export const OPTION_LABELS = { left: 'Z lewej', right: 'Z prawej', center: 'Na środku' };

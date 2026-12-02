@@ -68,6 +68,9 @@
           },
           "minItems": 2,
           "maxItems": 8
+        },
+        "$schema": {
+          "type": "string"
         }
       },
       "required": [
