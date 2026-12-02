@@ -172,7 +172,8 @@ export async function readRawFile(ctx, site, filePath) {
   const response = await upstreamFetch(ctx, site, url, { accept: 'application/vnd.github.raw+json' });
   if (response.status === 404) return null;
   if (!response.ok) throw new HttpError(502, UPSTREAM_DOWN);
-  // A folder answers with a JSON listing even in raw mode.
-  if (String(response.headers.get('content-type')).includes('json')) return null;
+  // A folder answers with a plain JSON listing even in raw mode; a file answers with the GitHub
+  // raw media type (`application/vnd.github.raw+json`), which also contains "json".
+  if (String(response.headers.get('content-type')).startsWith('application/json')) return null;
   return Buffer.from(await response.arrayBuffer());
 }

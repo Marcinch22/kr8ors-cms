@@ -26,7 +26,7 @@ function restRoute(repo, tail, params, accept) {
     const c = repo.resolveRev(params.get('ref') ?? 'main');
     const blob = c?.files.get(filePath);
     if (!blob) return [404, { message: 'Not Found' }];
-    if (String(accept).includes('raw')) return [200, blob.bytes, 'application/octet-stream'];
+    if (String(accept).includes('raw')) return [200, blob.bytes, 'application/vnd.github.raw+json; charset=utf-8'];
     return [200, { path: filePath, sha: blob.sha, encoding: 'base64', content: blob.bytes.toString('base64') }];
   }
   if (tail === '/commits') {
